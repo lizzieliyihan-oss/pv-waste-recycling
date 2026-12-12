@@ -2,7 +2,7 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from .config import US_STATES
+from config import US_STATES
 
 
 def load_eia860_excel(filepath: Path, audit_dir: Path) -> pd.DataFrame:

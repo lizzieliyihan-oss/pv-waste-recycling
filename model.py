@@ -23,7 +23,7 @@ try:
 except ImportError:
     HAS_SKLEARN = False
 
-from .config import (
+from config import (
     FORECAST_END_YEAR,
     MASS_INTENSITY_TONS_PER_MW,
     MATERIAL_FRACTIONS,

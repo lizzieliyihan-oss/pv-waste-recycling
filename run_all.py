@@ -1,18 +1,18 @@
 """Build the paper outputs from the bundled 2025 EIA workbook with python run_all.py."""
-from src.evaluation import backtest, alternatives
+from evaluation import backtest, alternatives
 import matplotlib
 matplotlib.use("Agg")
 import argparse
 from pathlib import Path
 
-from src.data_loader import generate_demo_dataset, load_eia860_excel, load_state_year_csv
-from src.model import (
+from data_loader import generate_demo_dataset, load_eia860_excel, load_state_year_csv
+from model import (
     build_state_priority_ranking,
     forecast_future_installations,
     run_retirement_scenarios,
     run_sensitivity_analysis,
 )
-from src.visualize import (
+from visualize import (
     plot_historical_and_forecast,
     plot_state_priority_ranking,
     plot_us_state_tile_map,
@@ -28,7 +28,7 @@ def main():
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent
-    default_input = root / "data/raw/3_1_Generator_Y2025.xlsx"
+    default_input = root / "3_1_Generator_Y2025.xlsx"
     if args.demo:
         root = root / "demo"
     elif args.input is None:

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
 from matplotlib.ticker import StrMethodFormatter
-from .config import MASS_INTENSITY_TONS_PER_MW as MI
+from config import MASS_INTENSITY_TONS_PER_MW as MI
 NAVY, TEAL, ORANGE, GREY = "#193a60", "#008177", "#b24b12", "#607286"
 plt.rcParams.update({"font.size":8, "axes.spines.top":False, "axes.spines.right":False,
                      "axes.edgecolor":"#acb6bf", "text.color":"#172b40",

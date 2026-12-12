@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 from datasets import Dataset, disable_progress_bars
-from .model import forecast_future_installations, run_retirement_scenarios
+from model import forecast_future_installations, run_retirement_scenarios
 
 
 def backtest(hist, output):
@@ -44,7 +44,7 @@ def alternatives(full, ranking, output):
         for key, grp in sim[sim.year == 2050].groupby("scenario_key"):
             rows.append(dict(deployment=name, scenario=key, waste_tons=grp.cumulative_waste_tons.sum()))
     pd.DataFrame(rows).to_csv(output / "deployment_sensitivity.csv",index=False)
-    from .config import RECYCLING_RATES, MATERIAL_FRACTIONS
+    from config import RECYCLING_RATES, MATERIAL_FRACTIONS
     mass = ranking.cumulative_waste_tons.sum() * RECYCLING_RATES["central"]
     comp = []
     for name, fractions in [("base",MATERIAL_FRACTIONS),
