@@ -1,0 +1,203 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{../figures/}}
+\hypersetup{pdftitle={Retirement and Recycling of U.S. Utility-Scale Photovoltaic Modules through 2050},pdfauthor={Yihan Li}}
+\begin{document}
+\title{Retirement and Recycling of U.S. Utility-Scale Photovoltaic Modules through 2050}
+\author{\IEEEauthorblockN{Yihan Li}
+\IEEEauthorblockA{\textit{School for Environment and Sustainability}\\
+\textit{University of Michigan}\\
+Ann Arbor, MI, USA\\
+lyihan@umich.edu}}
+\maketitle
+
+\begin{abstract}
+Where and when might retired solar modules generate enough material to warrant further study of regional recycling capacity? I grouped 152.98~GW of U.S. utility-scale photovoltaic installations by location and operating year using the 2025 Form EIA-860 inventory. A Python model translates those installation cohorts into annual retirements under three assumed service lives. With a fixed 25-year life, cumulative module waste reaches 0.94 million metric tons (Mt) by 2040 and 11.47~Mt by 2050. Of the latter, 6.54~Mt could be recovered if 95\% of module mass is eligible and 60\% of that mass is recovered. Five states account for 52.75\% of cumulative waste. Extending service life to 30 years reduces waste through 2050 to 3.55~Mt. With an 18-year life, the estimate ranges from 27.04 to 45.48~Mt across two deployment paths. Only this last scenario depends on additions after 2025. The distinction matters for planners deciding how much weight to give uncertain installation forecasts.
+\end{abstract}
+\begin{IEEEkeywords}
+photovoltaics, module retirement, recycling, material flow analysis, scenario analysis
+\end{IEEEkeywords}
+
+\section{Introduction}
+A recycling plant needs a regular supply of retired panels. A state with substantial solar capacity today may have little material ready for collection if most of its projects opened recently. This study asks when U.S. utility-scale photovoltaic (PV) modules could reach retirement, which states account for the largest volumes, and how much material could be recovered under explicit assumptions.
+
+The U.S. Department of Energy (DOE) cites a nationwide estimate of 0.17 to 1 million tons of cumulative PV waste by 2030 \cite{seto}. Decisions at the project level can move the timing of that waste. A plant owner facing an expiring agreement or severe damage may refurbish equipment, replace modules, or decommission the site \cite{femp}. DOE's action plan identifies the cost difference between recycling and landfill disposal as a barrier to recovering materials \cite{plan}.
+
+Heath et al. \cite{heath2020rd} explain why recovering high-value silicon requires attention to purity as well as mass. Ovaitt et al. \cite{ovaitt2022pvice} use the PV ICE framework to track how reliability, technology changes, and reuse affect material demand and waste. Nieto-Morone et al. \cite{nietomorone2023state} compare waste estimates across countries using changing mass per unit of power and two degradation scenarios. More recently, Huang and Long \cite{trace} have called for traceability across the PV waste chain. Tracking where equipment is installed is only the first step toward identifying its eventual destination.
+
+Here, the unit of analysis is a group of generators that entered service in the same jurisdiction and year. This approach makes it possible to trace each simulated retirement back to the capacity that generated it. Comparing two paths for future installations also reveals which results follow directly from the historical inventory.
+
+\section{Method}
+\subsection{Inventory and geographic coverage}
+I used the 2025 generator workbook from the U.S. Energy Information Administration (EIA) \cite{eia}. The survey covers plants with combined nameplate capacity of at least 1~MW. The analysis retains entries from the Operable sheet and entries coded RE on the Retired and Canceled sheet. It excludes proposed and canceled projects. The technology field must equal \emph{Solar Photovoltaic}. Filtering on solar energy alone would also include 13 solar thermal records totaling 1,406~MW within the selected years.
+
+The 7,999 operable PV records sum to 152,894.7~MW, matching EIA's published utility-scale PV capacity \cite{annual}. Another 152 retired records contribute 89.8~MW. Together these records represent 152,984.5~MW of historical cohorts. I grouped the 2025 inventory by operating year, so earlier annual totals may differ from those published in earlier releases.
+
+The extraction window begins in 1995. Matching records span 1998--2025 and cover 49 states and the District of Columbia. Within each represented jurisdiction, years without an addition receive zero, yielding 1,400 jurisdiction-year observations. North Dakota has no matching record and remains outside the panel. The inventory omits small systems below the survey threshold and may incompletely represent older projects that have already closed.
+
+\subsection{Installation forecasts and evaluation}
+For each jurisdiction $s$, the model estimates annual additions $C_{s,t}$ in MW. Using the last ten historical years, it fits a quadratic trend with scikit-learn Ridge regression. With $x$ equal to years since the start of the fitting window, the model minimizes
+\begin{equation}
+\sum_{t}\big(C_{s,t}-a_s-b_s x_t-c_s x_t^2\big)^2
++10(b_s^2+c_s^2).
+\end{equation}
+The quadratic term permits growth to accelerate or slow. The penalty discourages large coefficients in the short series. Projections are bounded below by zero and above by the larger of 50~MW and three times the jurisdiction's historical peak annual addition. These are modeling choices. The cap limits extrapolation and leaves room for growth in small markets.
+
+I used Hugging Face Datasets locally to split the panel by year. For the holdout, I fitted each trend to 2013--2022, calculated its cap using only records through 2022, and predicted 2023--2025. A persistence benchmark repeats each jurisdiction's 2022 additions for all three years. I compared mean absolute error (MAE) and root mean squared error (RMSE) across 150 observations, giving each jurisdiction-year equal weight. This retrospective exercise uses a single inventory vintage.
+
+For the retirement analysis, I refitted the trends to 2016--2025. The code generates projections through 2045, but only additions through 2032 can affect retirements by 2050. A second path holds each jurisdiction's annual additions at its 2025 level to measure how much the retirement results depend on trend extrapolation.
+
+\subsection{Retirement and material recovery}
+Each cohort retires after a fixed life $L$. For each year $t$, retired capacity $R$ in MW, waste $W$ in metric tons, and recoverable mass $M$ of material $k$ are
+\begin{align}
+R_{s,t} &= C_{s,t-L}, & W_{s,t} &= m R_{s,t},\\
+M_{s,t,k} &= r f_k W_{s,t}, &
+\overline{W}_{s,T} &= \sum_{t=1998}^{T} W_{s,t}.
+\end{align}
+Additions before the first cohort are set to zero. The model applies the same service life to every cohort, including generators with recorded retirements. Thus the historical portion of the simulation also represents hypothetical retirements. The model counts each cohort once and assumes that its modules enter the waste stream upon retirement.
+
+\begin{table}[t]
+\caption{Assumptions used to convert capacity into material flows}
+\label{tab:inputs}
+\centering\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parameter & Values used in the analysis\\
+\midrule
+Service life $L$ & 18, 25 (base), or 30 years\\
+Mass intensity $m$ & 65, 75 (base), or 85 t/MW AC\\
+Recovery factor $r$ & 30\%, 60\% (base), or 85\%\\
+Eligible fractions $f_k$ & Glass 70\%, aluminum 18\%,\\
+ & silicon 3.5\%, other materials 3.5\%\\
+Alternative composition & Glass 78\%, aluminum 10\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:inputs} specifies the scenario inputs. The 25- and 30-year lives fall within the performance periods discussed by DOE \cite{femp}. The 18-year case explores early replacement. Mass intensity refers to module mass per MW of generator AC nameplate capacity. The range around 75~t/MW and the recovery factors are illustrative inputs. The nine combinations of $m$ and $r$ for each lifetime give a sensitivity range without assigning probabilities.
+
+I apply a single silicon-module composition to all PV records. The four eligible fractions sum to 95\%, consistent with DOE's estimate of technical recyclability \cite{plan}. At the base recovery factor, $0.95\times0.60=0.57$ of the waste mass is recovered. The base mix assumes a relatively high aluminum share. DOE illustrates 10\% aluminum and 70--80\% glass \cite{update}. I therefore also move eight percentage points from aluminum to glass, holding the eligible share fixed. Neither mix measures the actual composition of each plant.
+
+\section{Results}
+\subsection{How well did the model anticipate additions?}
+The 2025 inventory assigns 19.82, 31.16, and 29.64~GW to 2023, 2024, and 2025, respectively. The model trained through 2022 predicted only 15.09, 17.41, and 20.06~GW for those years (Fig.~\ref{fig:capacity}). Its largest national shortfall was 13.75~GW in 2024.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_historical_and_forecast.png}
+\caption{Annual U.S. utility-scale PV additions. The dashed line shows predictions from a fit ending in 2022. The projection bars use the fit ending in 2025 and stop at the last cohort relevant to the 18-year scenario.}
+\label{fig:capacity}
+\end{figure}
+
+\begin{table}[t]
+\caption{Prediction errors for 2023--2025 across 150 observations}
+\label{tab:hold}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Model & MAE (MW) & RMSE (MW)\\
+\midrule
+Repeat 2022 additions & 346.64 & 784.51\\
+Quadratic ridge regression & 296.17 & 504.48\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The ridge model reduced MAE by 14.6\% relative to persistence (Table~\ref{tab:hold}). Despite this improvement, errors did not cancel when aggregated nationally. The model underestimated additions in all three years. Its later projection of 73.63~GW in 2030 and 93.07~GW in 2032 should therefore be read as one possible growth path. The holdout covers only three forecast years, while the early retirement calculation uses seven.
+
+\subsection{Which projections depend on future growth?}
+The latest cohort that can retire by 2050 entered service in $2050-L$. For a 30-year life, this cutoff is 2020. For a 25-year life, it is 2025. Both estimates therefore use historical cohorts alone. Under the 25-year assumption, 152,984.5~MW multiplied by 75~t/MW gives 11.474~million metric tons (Mt) through 2050. Extending service life by five years shifts the large 2021--2025 cohorts beyond the study horizon and reduces the cumulative amount by 69.1\% (Table~\ref{tab:waste}). This is a delay in waste generation. The modules will still require management later.
+
+\begin{table}[t]
+\caption{Cumulative U.S. module waste and recovery potential}
+\label{tab:waste}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Waste through year} & Recovery\\
+\cmidrule(lr){2-4}
+Lifetime & 2030 (kt) & 2040 (Mt) & 2050 (Mt) & 2050 (Mt)\\
+\midrule
+18 years & 211.395 & 5.427 & 45.476 & 25.922\\
+25 years & 0.765 & 0.935 & 11.474 & 6.540\\
+30 years & 0.015 & 0.032 & 3.546 & 2.021\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\parbox{\columnwidth}{\footnotesize All rows use 75~t/MW, 95\% eligible mass and 60\% recovery of that mass. One Mt equals 1,000~kt. The 18-year row uses ridge projections.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_waste_scenarios_sensitivity.png}
+\caption{Cumulative waste under three fixed service lives. Shading varies mass intensity from 65 to 85~t/MW for the 25-year case. The figure starts in 2020 and retains simulated retirements before that year.}
+\label{fig:scenarios}
+\end{figure}
+
+With an 18-year life, cohorts installed through 2032 enter the calculation. Projected additions after 2025 contribute 74.8\% of the 45.48~Mt total in Fig.~\ref{fig:scenarios}. Repeating 2025 additions instead lowers that total to 27.04~Mt, a 40.5\% reduction. The early retirement estimate is particularly sensitive to deployment assumptions. The nationwide DOE estimate \cite{seto} covers a broader PV market, so numerical overlap with the 2030 early retirement case cannot validate the utility-scale model.
+
+\subsection{Regional concentration and material mix}
+In the 25-year case, Texas and California account for 35.78\% of cumulative waste. California led Texas by 8.38~GW in cumulative additions through 2020. Texas first overtook California in 2024, when the two totals reached 22.49 and 21.73~GW. With a fixed 25-year lag, that change in rank appears in cumulative retirements in 2049. The timing matters for comparing early and late markets.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_state_priority_ranking.png}
+\caption{Estimated recovery through 2050 for the ten largest state totals, assuming 25 years of service and 60\% recovery of eligible mass. Labels show total recovered material in thousands of metric tons.}
+\label{fig:materials}
+\end{figure}
+
+\begin{table}[t]
+\caption{Cumulative waste and recoverable material through 2050}
+\label{tab:states}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+State & Waste (kt) & U.S. share & Glass (kt) & Aluminum (kt)\\
+\midrule
+TX & 2,307.6 & 20.11\% & 969.2 & 249.2\\
+CA & 1,798.2 & 15.67\% & 755.3 & 194.2\\
+FL & 922.5 & 8.04\% & 387.5 & 99.6\\
+NC & 529.0 & 4.61\% & 222.2 & 57.1\\
+AZ & 494.7 & 4.31\% & 207.8 & 53.4\\
+GA & 406.1 & 3.54\% & 170.6 & 43.9\\
+NV & 395.9 & 3.45\% & 166.3 & 42.8\\
+VA & 388.5 & 3.39\% & 163.2 & 42.0\\
+IN & 344.5 & 3.00\% & 144.7 & 37.2\\
+OH & 336.7 & 2.93\% & 141.4 & 36.4\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\parbox{\columnwidth}{\footnotesize The 25-year case uses 75~t/MW. Glass and aluminum include the 60\% recovery factor. Shares use unrounded waste estimates.}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{fig4_us_state_heatmap.png}
+\caption{Simulated cumulative waste by jurisdiction through 2050 with 25 years of service. Each tile shows thousands of metric tons (kt). A square-root color scale makes differences among smaller totals visible. North Dakota has no matching PV record in the selected inventory.}
+\label{fig:map}
+\end{figure*}
+
+The five largest states account for 52.75\% of the total, and the ten in Table~\ref{tab:states} account for 69.06\%. The same states lead in Fig.~\ref{fig:materials} because the calculation applies common material fractions and recovery factors everywhere. Indiana, Ohio, and Illinois together contribute 1.01~Mt of waste (Fig.~\ref{fig:map}). That volume warrants a closer look at collection distances and available processing capacity before choosing a regional facility site.
+
+Nationally, the 6.54~Mt recovery estimate includes 4.82~Mt of glass, 1.24~Mt of aluminum, and 0.24~Mt each of silicon and other materials. In the alternative composition case, recoverable aluminum falls to 0.69~Mt while glass rises to 5.37~Mt. The total stays fixed because the eligible mass fraction does not change. A recycler interested in aluminum would therefore need better data on module frames even if the total waste estimate were accurate.
+
+Across the nine parameter combinations at a 25-year life, cumulative waste spans 9.94--13.00~Mt and recovery potential spans 2.83--10.50~Mt. Changing the recovery factor affects only the material recovered. Changing mass intensity affects both waste and recovery.
+
+\subsection{Implications for processing capacity}
+Annual waste grows from 0.26~Mt in 2040 to 0.80~Mt in 2045 under the central assumptions. The corresponding recoverable mass rises from 0.15 to 0.46~Mt per year. Both figures depend on when the panels entered service. In the 25-year case, the 2024 and 2025 cohorts alone account for 39.7\% of all module waste generated through 2050. A facility designed around the average annual flow over the entire period would face a very different supply of panels in its first and last years.
+
+\newpage
+\section{Conclusion}
+Under a 25-year service life, the historical inventory implies 11.47~Mt of cumulative module waste through 2050, including 6.54~Mt of potential recovery under the base assumptions. The volume arrives unevenly. The model assigns 2.34~Mt of waste to 2049 and 2.22~Mt to 2050 alone. These annual flows are more useful for sizing equipment than the cumulative total.
+
+The timing depends on the assumed service life. A 30-year life postpones much of the waste beyond 2050. An 18-year life makes estimates sensitive to future construction, with an 18.44~Mt gap between the two deployment paths. The 25-year result is independent of that forecast, but it still depends on the inventory and the assumed mass per MW.
+
+The estimates exclude small installations and do not distinguish module technologies, replacement histories, or material-specific process yields. A next step would be to use observed retirement dates to estimate a distribution of service lives, accounting for plants still in operation. Linking annual flows to collection routes, existing recyclers, and transport costs would then help assess which regions could support additional processing capacity.
+
+\IEEEtriggeratref{2}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

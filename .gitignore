@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+demo/
+custom/
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.out
+report/*.log
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
